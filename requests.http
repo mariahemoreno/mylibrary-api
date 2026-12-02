@@ -1,8 +1,7 @@
 ###
-POST http://localhost:3000/api/v1/product/
+GET http://localhost:3000/api/v1/product/
 Content-Type: application/json
 
-
 {
-  "name": "Cuaderno Universitario 2"
+  "name": "Cuaderno Universitario 3Mat"
 }

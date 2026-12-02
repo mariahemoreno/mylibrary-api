@@ -9,13 +9,15 @@ export class ProductService {
 
     async create(data: ProductDTO): Promise<Product> {
         const name = this.requireString(data?.name, "name");
+        const price = data?.price !== undefined ? this.requireNumber(data.price, "price") : undefined;
+        const stock = data?.stock !== undefined ? this.requireNumber(data.stock, "stock") : undefined;
         //const description = this.requireString(data?.description, "description");
 
         const now = new Date();
         return this.productRepository.create({
             name,
-            //description,
-            //active: typeof data.active === "boolean" ? data.active : true,
+            price,
+            stock,
             createdAt: now,
             updatedAt: now,
         });
@@ -38,6 +40,9 @@ export class ProductService {
         const changes: Partial<Product> = {};
 
         if (data.name !== undefined) changes.name = this.requireString(data.name, "name");
+        if (data.price !== undefined) changes.price = this.requireNumber(data.price, "price");
+        if (data.stock !== undefined) changes.stock = this.requireNumber(data.stock, "stock");
+
 
         if (Object.keys(changes).length === 0) {
             throw new BadRequestError("No se enviaron campos para actualizar");
@@ -63,6 +68,13 @@ export class ProductService {
             throw new BadRequestError(`El campo '${field}' es obligatorio y debe ser un texto no vacío`);
         }
         return value.trim();
+    }
+
+    private requireNumber(value: unknown, field: string): number {
+        if (typeof value !== "number" || Number.isNaN(value) || !Number.isFinite(value) || value < 0) {
+            throw new BadRequestError(`El campo '${field}' debe ser un número válido mayor o igual a 0`);
+        }
+        return value;
     }
 
     private toObjectId(id: string): ObjectId {
